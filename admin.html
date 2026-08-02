@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RSVP Admin</title>
+<style>
+  :root {
+    --bg: #f3f0ea;
+    --card: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --line: #dedad3;
+    --accent: #7a5d36;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 20px;
+  }
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: 28px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+  }
+  button {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 8px;
+    vertical-align: top;
+  }
+  th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .status {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  @media(max-width: 760px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+    table, thead, tbody, tr, td, th {
+      display: block;
+    }
+    thead { display: none; }
+    tr {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    td {
+      border-bottom: none;
+      padding: 6px 4px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>RSVP Admin</h1>
+      <div class="row">
+        <input id="token" type="password" placeholder="Enter ADMIN_TOKEN" />
+        <button id="loadBtn">Load RSVPs</button>
+      </div>
+      <div class="hint">This token must match ADMIN_TOKEN in your Vercel environment variables.</div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Attendance</th>
+            <th>Guests</th>
+            <th>Note</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const rowsEl = document.getElementById('rows');
+
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  document.getElementById('loadBtn').addEventListener('click', async () => {
+    const token = document.getElementById('token').value.trim();
+    if (!token) {
+      statusEl.textContent = 'Enter your admin token first.';
+      return;
+    }
+
+    statusEl.textContent = 'Loading...';
+    rowsEl.innerHTML = '';
+
+    try {
+      const res = await fetch('/api/rsvp?token=' + encodeURIComponent(token));
+      if (!res.ok) {
+        throw new Error('Unauthorized or request failed');
+      }
+
+      const data = await res.json();
+      statusEl.textContent = 'Loaded ' + data.count + ' RSVP records.';
+
+      if (!data.rows.length) {
+        rowsEl.innerHTML = '<tr><td colspan="5">No RSVPs yet.</td></tr>';
+        return;
+      }
+
+      rowsEl.innerHTML = data.rows.map((r) => {
+        const when = new Date(r.created_at).toLocaleString();
+        return '<tr>' +
+          '<td>' + escapeHtml(r.full_name) + '</td>' +
+          '<td>' + escapeHtml(r.attendance) + '</td>' +
+          '<td>' + escapeHtml(r.guest_count) + '</td>' +
+          '<td>' + escapeHtml(r.note || '') + '</td>' +
+          '<td>' + escapeHtml(when) + '</td>' +
+          '</tr>';
+      }).join('');
+    } catch (err) {
+      statusEl.textContent = 'Could not load RSVPs. Check token and deployment env vars.';
+    }
+  });
+</script>
+</body>
+</html>
