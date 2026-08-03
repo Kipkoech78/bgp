@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
         return res.status(401).json({ error: 'Unauthorized' });
       }
 
-      const { rows } = await sql`
+      const rows = await sql`
         SELECT id, full_name, attendance, guest_count, note, created_at
         FROM rsvps
         ORDER BY created_at DESC
@@ -67,6 +67,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
+    console.error('RSVP API error:', err && err.message ? err.message : err);
     return res.status(500).json({ error: 'Database request failed' });
   }
 };
