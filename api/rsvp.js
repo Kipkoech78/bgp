@@ -1,73 +1,53 @@
 const { neon } = require('@neondatabase/serverless');
 
-function getSql() {
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (!connectionString) {
-    throw new Error('Missing DATABASE_URL or POSTGRES_URL');
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ success: false, message: 'Method not allowed' });
+    return;
   }
-  return neon(connectionString);
-}
 
-async function ensureTable() {
-  const sql = getSql();
-  await sql`
-    CREATE TABLE IF NOT EXISTS rsvps (
-      id SERIAL PRIMARY KEY,
-      full_name TEXT NOT NULL,
-      attendance TEXT NOT NULL,
-      guest_count INT NOT NULL,
-      note TEXT,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-}
+  const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!databaseUrl) {
+    res.status(500).json({ success: false, message: 'Database is not configured' });
+    return;
+  }
 
-function isAuthorized(req) {
-  const expected = process.env.ADMIN_TOKEN;
-  if (!expected) return false;
+  const payload = req.body && typeof req.body === 'object' ? req.body : {};
+  const fullName = String(payload.fullName || '').trim();
+  const attendance = String(payload.attendance || '').trim() || 'Joyfully yes';
+  const note = String(payload.note || '').trim();
+  let guestCount = Number(payload.guestCount || 1);
 
-  const fromHeader = req.headers['x-admin-token'];
-  const fromQuery = req.query && req.query.token;
-  return fromHeader === expected || fromQuery === expected;
-}
+  if (!fullName) {
+    res.status(400).json({ success: false, message: 'Full name is required' });
+    return;
+  }
 
-module.exports = async function handler(req, res) {
+  if (!Number.isFinite(guestCount) || guestCount < 1 || guestCount > 20) {
+    guestCount = 1;
+  }
+
+  const sql = neon(databaseUrl);
+
   try {
-    await ensureTable();
-    const sql = getSql();
+    await sql`
+      CREATE TABLE IF NOT EXISTS rsvps (
+        id SERIAL PRIMARY KEY,
+        full_name VARCHAR(140) NOT NULL,
+        attendance VARCHAR(60) NOT NULL,
+        guest_count SMALLINT NOT NULL,
+        note TEXT,
+        submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
 
-    if (req.method === 'POST') {
-      const { fullName, attendance, guestCount, note } = req.body || {};
+    await sql`
+      INSERT INTO rsvps (full_name, attendance, guest_count, note)
+      VALUES (${fullName}, ${attendance}, ${guestCount}, ${note})
+    `;
 
-      if (!fullName || !attendance || !guestCount) {
-        return res.status(400).json({ error: 'Missing required fields' });
-      }
-
-      await sql`
-        INSERT INTO rsvps (full_name, attendance, guest_count, note)
-        VALUES (${String(fullName)}, ${String(attendance)}, ${Number(guestCount)}, ${note ? String(note) : null})
-      `;
-
-      return res.status(201).json({ ok: true });
-    }
-
-    if (req.method === 'GET') {
-      if (!isAuthorized(req)) {
-        return res.status(401).json({ error: 'Unauthorized' });
-      }
-
-      const rows = await sql`
-        SELECT id, full_name, attendance, guest_count, note, created_at
-        FROM rsvps
-        ORDER BY created_at DESC
-      `;
-
-      return res.status(200).json({ count: rows.length, rows });
-    }
-
-    return res.status(405).json({ error: 'Method not allowed' });
-  } catch (err) {
-    console.error('RSVP API error:', err && err.message ? err.message : err);
-    return res.status(500).json({ error: 'Database request failed' });
+    res.status(200).json({ success: true });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Could not save RSVP' });
   }
 };

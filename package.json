@@ -1,8 +1,9 @@
 {
-  "name": "barbara-graduation-rsvp",
-  "version": "1.0.0",
+  "name": "barbara-graduation-invite",
   "private": true,
+  "version": "1.0.0",
+  "description": "Graduation invitation with RSVP APIs for Vercel",
   "dependencies": {
-    "@neondatabase/serverless": "^1.1.0"
+    "@neondatabase/serverless": "^0.10.4"
   }
 }

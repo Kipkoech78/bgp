@@ -9,15 +9,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --putty: #c4c3b6;
-    --ink: #121212;
-    --bone: #e7e5e4;
-    --chalk: #ebebeb;
-    --vellum: #dfdcd5;
-    --graphite: #595855;
-    --ash: #808080;
-    --paper: #ffffff;
-    --ochre: #a97a35;
+    --putty: #efe6dc;
+    --ink: #332a24;
+    --bone: #f7f1eb;
+    --chalk: #fcf8f3;
+    --vellum: #e8ddd1;
+    --graphite: #6f6155;
+    --ash: #9b8b7d;
+    --paper: #fffdf9;
+    --ochre: #c89d63;
+    --champagne: #f4dfbb;
     --font-davinci: 'Fraunces', serif;
     --font-helvetica-now: 'Inter', ui-sans-serif, system-ui, sans-serif;
   }
@@ -27,7 +28,7 @@
   body { 
     font-family: var(--font-helvetica-now); 
     color: var(--ink); 
-    background: var(--putty); 
+    background: radial-gradient(circle at 20% 10%, #fff9f1 0%, #f6eee5 48%, #e9ddd0 100%);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
@@ -104,8 +105,41 @@
   /* ============ HEADER ============ */
   .header {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: flex-end;
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
     padding: 24px 30px; mix-blend-mode: difference;
+  }
+  .audio-toggle-top {
+    border: 1px solid var(--paper);
+    color: var(--paper);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .audio-toggle-top:hover {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+  }
+  .audio-toggle-top svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .audio-toggle-top .audio-slash {
+    opacity: 1;
+    transition: opacity .2s ease;
+  }
+  .audio-toggle-top[aria-pressed="true"] .audio-slash {
+    opacity: 0.34;
   }
   .monogram {
     width: 36px; height: 36px; border-radius: 50%; border: 1.4px solid var(--paper);
@@ -121,7 +155,21 @@
   /* ============ CAROUSEL HERO ============ */
   .carousel-hero {
     position: relative; width: 100%; height: 100vh; overflow: hidden;
-    transition: background-color 650ms cubic-bezier(0.4, 0, 0.2, 1);
+    background: #241c16;
+  }
+  .hero-photo-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image:
+      linear-gradient(180deg, rgba(18, 15, 12, 0.42), rgba(18, 15, 12, 0.2) 40%, rgba(18, 15, 12, 0.52)),
+      url("WhatsApp%20Image%202026-08-07%20at%2011.27.44%20AM.jpeg");
+    background-size: cover;
+    background-position: center 28%;
+    opacity: 0.92;
+    transform: scale(1.03);
+    transition: opacity 650ms cubic-bezier(0.4, 0, 0.2, 1), transform 1800ms ease;
+    pointer-events: none;
   }
   .grain {
     position: absolute; inset: 0; pointer-events: none; z-index: 50;
@@ -225,8 +273,138 @@
   }
   @media(min-width: 900px){ .scroll-note { display: block; } }
 
+  .card-floral {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+  .card-floral::before,
+  .card-floral::after {
+    content: '';
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .card-floral::before {
+    top: -78px;
+    left: -76px;
+    background:
+      radial-gradient(circle at 78% 78%, rgba(200,157,99,0.24) 0 18%, transparent 19%),
+      radial-gradient(circle at 66% 66%, rgba(200,157,99,0.16) 0 28%, transparent 29%),
+      radial-gradient(circle at 52% 52%, rgba(200,157,99,0.11) 0 40%, transparent 41%);
+  }
+  .card-floral::after {
+    bottom: -78px;
+    right: -76px;
+    background:
+      radial-gradient(circle at 22% 22%, rgba(200,157,99,0.24) 0 18%, transparent 19%),
+      radial-gradient(circle at 34% 34%, rgba(200,157,99,0.16) 0 28%, transparent 29%),
+      radial-gradient(circle at 48% 48%, rgba(200,157,99,0.11) 0 40%, transparent 41%);
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--champagne);
+    box-shadow: 0 0 8px rgba(244,223,187,0.8);
+    animation: twinkle 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .sparkle.s1 { top: 22%; left: 14%; animation-delay: 0s; }
+  .sparkle.s2 { top: 16%; right: 21%; animation-delay: 0.9s; }
+  .sparkle.s3 { bottom: 18%; left: 22%; animation-delay: 1.4s; }
+  .sparkle.s4 { bottom: 24%; right: 16%; animation-delay: 0.4s; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ============ LETTER ============ */
+  .letter {
+    background: transparent;
+    padding: 110px 24px;
+    display: flex;
+    justify-content: center;
+  }
+  .letter-card {
+    max-width: 840px;
+    width: 100%;
+    background: rgba(255, 253, 249, 0.95);
+    border: 1px solid var(--vellum);
+    border-radius: 20px;
+    padding: 56px 32px;
+    text-align: center;
+    box-shadow: 0 14px 40px rgba(84, 65, 47, 0.09);
+  }
+  .letter-intro {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-bottom: 22px;
+  }
+  .letter-copy {
+    font-family: var(--font-davinci);
+    font-size: clamp(28px, 5vw, 48px);
+    line-height: 1.12;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .letter-copy em {
+    font-style: italic;
+    color: var(--ochre);
+  }
+  .letter-byline {
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--graphite);
+    line-height: 1.7;
+  }
+
+  /* ============ COUNTDOWN ============ */
+  .countdown {
+    margin-top: 28px;
+    border-top: 1px solid var(--vellum);
+    padding-top: 20px;
+  }
+  .countdown-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-bottom: 14px;
+  }
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .count-box {
+    background: var(--chalk);
+    border: 1px solid var(--vellum);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .count-val {
+    display: block;
+    font-family: var(--font-davinci);
+    font-size: 28px;
+    line-height: 1;
+  }
+  .count-unit {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--graphite);
+  }
+
   /* ============ CEREMONY ============ */
-  .ceremony { background: var(--ink); color: var(--paper); padding: 120px 24px; text-align: center; }
+  .ceremony { background: linear-gradient(180deg, rgba(255,250,244,0.88), rgba(247,238,228,0.86)); color: var(--ink); padding: 120px 24px; text-align: center; }
   .section-label { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ash); margin-bottom: 18px; }
   .section-heading {
     font-family: var(--font-davinci); font-weight: 500; font-size: clamp(36px, 6.5vw, 76px);
@@ -234,19 +412,77 @@
   }
   .notched-wrap { display: flex; justify-content: center; }
   .notched-card {
-    width: min(90vw, 440px); background: var(--paper); color: var(--ink);
+    width: min(92vw, 520px); background: var(--paper); color: var(--ink);
     padding: 38px 32px;
-    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+    border: 1px solid var(--vellum);
+    border-radius: 18px;
+    box-shadow: 0 14px 35px rgba(87, 68, 49, 0.08);
   }
   .notched-scroll { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--graphite); text-align: left; margin-bottom: 18px; }
   .venue-name { font-family: var(--font-davinci); font-size: 28px; font-style: italic; margin-bottom: 10px; text-align: left; }
   .venue-address { font-size: 13px; line-height: 1.7; color: var(--graphite); text-align: left; margin-bottom: 18px; }
   .venue-map {
-    width: 100%; height: 230px; border: 1px solid var(--vellum); border-radius: 6px;
+    width: 100%; height: 230px; border: 1px solid var(--vellum); border-radius: 12px;
     overflow: hidden; background: var(--chalk);
   }
   .venue-map iframe { width: 100%; height: 100%; border: 0; display: block; }
   .venue-note { margin-top: 12px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--graphite); text-align: left; }
+  .maps-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  .event-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    padding: 11px 0;
+    border-top: 1px solid var(--vellum);
+  }
+  .event-row:first-of-type { border-top: none; }
+  .event-label {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ash);
+  }
+  .event-value {
+    font-family: var(--font-davinci);
+    font-style: italic;
+    font-size: 18px;
+    text-align: right;
+  }
+  .dress-code {
+    margin-top: 16px;
+    text-align: left;
+  }
+  .dress-title {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-bottom: 10px;
+  }
+  .dress-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dress-pill {
+    border: 1px solid var(--vellum);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: var(--chalk);
+  }
   .timeline-item { display: flex; align-items: center; gap: 18px; padding: 18px 0; border-top: 1px solid var(--vellum); text-align: left; }
   .timeline-item:first-of-type { border-top: none; }
   .hex { flex-shrink: 0; width: 12px; height: 12px; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); border: 1.2px solid var(--ink); }
@@ -267,6 +503,47 @@
   .medallion-title { font-family: var(--font-davinci); font-size: 20px; font-style: italic; margin-bottom: 8px; }
   .medallion-desc { font-size: 12.5px; color: var(--graphite); line-height: 1.55; max-width: 220px; margin: 0 auto; }
 
+  /* ============ GALLERY ============ */
+  .gallery { background: var(--chalk); padding: 120px 24px; }
+  .gallery-wrap { max-width: 1000px; margin: 0 auto; }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .gallery-photo {
+    min-height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--vellum);
+    box-shadow: 0 10px 22px rgba(101, 79, 56, 0.12);
+    background: #efe6dc;
+  }
+  .gallery-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+  }
+  .gallery-grid .gallery-photo:first-child img {
+    object-fit: cover;
+  }
+  .gift-note {
+    margin-top: 30px;
+    text-align: center;
+    font-family: var(--font-davinci);
+    font-style: italic;
+    font-size: clamp(24px, 3.5vw, 36px);
+  }
+
+  .music-note {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--graphite);
+    font-size: 12px;
+  }
   /* ============ RSVP ============ */
   .rsvp { background: var(--putty); padding: 120px 24px; display: flex; justify-content: center; }
   .rsvp-card { background: var(--paper); border: 1px solid var(--ink); border-radius: 9px; max-width: 520px; width: 100%; padding: 52px 40px; box-shadow: 0 12px 32px rgba(0,0,0,0.05); }
@@ -296,13 +573,14 @@
 
   /* ============ FOOTER ============ */
   .footer { background: var(--chalk); padding: 70px 24px 40px; text-align: center; }
-  .footer-mark { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-family: var(--font-davinci); font-size: 16px; }
   .footer-line { font-family: var(--font-davinci); font-style: italic; font-size: 19px; margin-bottom: 10px; }
   .footer-sub { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--graphite); }
 
   @media(max-width: 720px){
     .grid3 { grid-template-columns: 1fr; gap: 48px; }
+    .gallery-grid { grid-template-columns: 1fr; }
     .rsvp-card { padding: 40px 24px; }
+    .countdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 </head>
@@ -328,12 +606,24 @@
   </div>
 
   <header class="header">
+    <button type="button" id="musicToggle" class="audio-toggle-top" aria-label="Unmute background audio" aria-pressed="false" title="Audio muted">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 10h4l5-4v12l-5-4H4z" />
+        <path d="M17 9a5 5 0 0 1 0 6" />
+        <path class="audio-slash" d="M6 6l12 12" />
+      </svg>
+    </button>
     <a class="header-link" href="#rsvp">RSVP</a>
   </header>
 
   <!-- ============ CAROUSEL HERO ============ -->
   <section class="carousel-hero" id="carouselHero">
+    <div class="hero-photo-bg" id="heroPhotoBg"></div>
     <div class="grain"></div>
+    <span class="sparkle s1"></span>
+    <span class="sparkle s2"></span>
+    <span class="sparkle s3"></span>
+    <span class="sparkle s4"></span>
     <div class="ghost-text" id="ghostText">GRADUATE</div>
     <div class="brand-label">Barbara Chelang'at</div>
 
@@ -362,61 +652,117 @@
     <div class="scroll-note">Scroll for details</div>
   </section>
 
+  <section class="letter">
+    <div class="letter-card card-floral">
+      <div class="letter-intro">Graduation Invitation</div>
+      <p class="letter-copy">
+        With grateful hearts and joyful spirits,<br/>
+        <em>Barbara Chelang'at</em><br/>
+        joyfully invites you to celebrate the completion of her Bachelor's Degree.
+      </p>
+      <p class="letter-byline">Here's to the chapters that shaped me and the ones yet to be written.</p>
+    </div>
+  </section>
+
   <!-- ============ CEREMONY ============ -->
   <section class="ceremony">
-    <div class="section-label">The Day</div>
-    <h2 class="section-heading">Where to find us</h2>
+    <div class="section-label">Event Details</div>
+    <h2 class="section-heading">A celebration in white and nude</h2>
     <div class="notched-wrap">
-      <div class="notched-card">
+      <div class="notched-card card-floral">
         <div class="notched-scroll">Venue</div>
-        <div class="venue-name">Graduation Celebration</div>
+        <div class="venue-name">Fair Boutique Hotel</div>
         <div class="venue-address">
-          Karen Community Centre<br/>
-          Karen Road, Nairobi<br/>
+          Karen, just behind Caffe Cassia<br/>
+          Nairobi<br/>
           Kenya
+        </div>
+        <div class="event-row">
+          <div class="event-label">Date</div>
+          <div class="event-value">Saturday, (your date)</div>
+        </div>
+        <div class="event-row">
+          <div class="event-label">Time</div>
+          <div class="event-value">12:00 PM (your time)</div>
+        </div>
+        <div class="dress-code">
+          <div class="dress-title">Dress code</div>
+          <div class="dress-pills">
+            <span class="dress-pill">White</span>
+            <span class="dress-pill">Nude</span>
+            <span class="dress-pill">Beige</span>
+          </div>
         </div>
         <div class="venue-map">
           <iframe
             title="Venue map"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
-            src="https://www.google.com/maps?q=Karen%20Community%20Centre%20Nairobi&output=embed">
+            src="https://www.google.com/maps?q=Fair%20Boutique%20Hotel%20Karen%20Nairobi&output=embed">
           </iframe>
         </div>
         <div class="venue-note">Tap the map to open directions</div>
+        <a class="maps-link" href="https://maps.app.goo.gl/Deah3d8yGevZJ8gv9?g_st=aw" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+
+        <div class="countdown" id="countdown" data-target="2026-08-22T12:00:00+03:00">
+          <div class="countdown-label">Countdown</div>
+          <div class="countdown-grid">
+            <div class="count-box"><span class="count-val" id="days">00</span><span class="count-unit">Days</span></div>
+            <div class="count-box"><span class="count-val" id="hours">00</span><span class="count-unit">Hours</span></div>
+            <div class="count-box"><span class="count-val" id="minutes">00</span><span class="count-unit">Minutes</span></div>
+            <div class="count-box"><span class="count-val" id="seconds">00</span><span class="count-unit">Seconds</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ============ MOMENTS ============ -->
   <section class="moments">
-    <div class="section-label">Why we're gathering</div>
-    <h2 class="section-heading">Four years,<br/>one milestone</h2>
+    <div class="section-label">What this moment means</div>
+    <h2 class="section-heading">Four years,<br/>one beautiful milestone</h2>
     <div class="grid3" id="momentsGrid">
       <div class="medallion-card">
         <div class="medallion"><svg viewBox="0 0 24 24"><path d="M12 2 L2 8 L12 14 L22 8 Z"/><path d="M6 10.5 V17 C6 19 9 20.5 12 20.5 C15 20.5 18 19 18 17 V10.5"/></svg></div>
         <div class="medallion-title">The Degree</div>
-        <p class="medallion-desc">Years of early mornings and late deadlines, finally official.</p>
+        <p class="medallion-desc">A dream prayed for, worked for, and now joyfully complete.</p>
       </div>
       <div class="medallion-card">
         <div class="medallion"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l3 3"/></svg></div>
         <div class="medallion-title">The People</div>
-        <p class="medallion-desc">Everyone who made the years lighter deserves a seat at this table.</p>
+        <p class="medallion-desc">Family and friends who carried me through every chapter.</p>
       </div>
       <div class="medallion-card">
         <div class="medallion"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-8.5C1 9 3 5.5 6.5 5.5c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 5.5 23 9 21.5 12.5 19 16.65 12 21 12 21Z"/></svg></div>
         <div class="medallion-title">The Send-off</div>
-        <p class="medallion-desc">One good afternoon before the next chapter starts.</p>
+        <p class="medallion-desc">An afternoon of gratitude before the next chapter begins.</p>
+      </div>
+    </div>
+    <p class="gift-note">Your presence is the greatest gift.</p>
+  </section>
+
+  <section class="gallery">
+    <div class="gallery-wrap">
+      <div class="section-label" style="text-align:center;">Gallery</div>
+      <h2 class="section-heading" style="text-align:center; margin-bottom: 12px;">Highlights</h2>
+      <div class="gallery-grid">
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%2011.27.44%20AM.jpeg" alt="Barbara graduation portrait" loading="lazy"/></figure>
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%2011.33.54%20AM.jpeg" alt="Barbara graduation moment" loading="lazy"/></figure>
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%2011.34.14%20AM.jpeg" alt="Barbara graduation candid" loading="lazy"/></figure>
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%2011.35.38%20AM.jpeg" alt="Barbara graduation celebration" loading="lazy"/></figure>
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%2012.59.39%20PM.jpeg" alt="Barbara graduation with family" loading="lazy"/></figure>
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%201.00.59%20PM.jpeg" alt="Barbara graduation joyful moment" loading="lazy"/></figure>
+        <figure class="gallery-photo"><img src="WhatsApp%20Image%202026-08-07%20at%201.01.38%20PM.jpeg" alt="Barbara graduation memory" loading="lazy"/></figure>
       </div>
     </div>
   </section>
 
   <!-- ============ RSVP ============ -->
   <section class="rsvp" id="rsvp">
-    <div class="rsvp-card">
+    <div class="rsvp-card card-floral">
       <div class="rsvp-eyebrow">Kindly respond by</div>
       <div class="rsvp-title">RSVP</div>
-      <p class="rsvp-note">Location and exact time will be shared with confirmed guests shortly. For now, just let us know you're coming.</p>
+      <p class="rsvp-note">Kindly RSVP by 12th. Your response will be saved to the event guest list.</p>
       <form id="rsvpForm">
         <input type="hidden" name="attendance" id="attendanceVal" value="Joyfully yes" />
         <div class="field">
@@ -450,9 +796,8 @@
   </section>
 
   <footer class="footer">
-    <div class="footer-mark">BC</div>
-    <div class="footer-line">Barbara's Graduation</div>
-    <div class="footer-sub">Location & time to be confirmed soon</div>
+    <div class="footer-line">Here's to the chapters that shaped me and the ones yet to be written.</div>
+    <div class="footer-sub">With love, Barbara Chelang'at</div>
   </footer>
 
 <script>
@@ -484,6 +829,7 @@
   const track = document.getElementById('carouselTrack');
   const ghostText = document.getElementById('ghostText');
   const hero = document.getElementById('carouselHero');
+  const heroPhotoBg = document.getElementById('heroPhotoBg');
   const blTitle = document.getElementById('blTitle');
   const blDesc = document.getElementById('blDesc');
   const hexNav = document.getElementById('hexNav');
@@ -564,7 +910,9 @@
       el.style.zIndex = s.zIndex;
     });
     const active = ITEMS[activeIndex];
-    hero.style.backgroundColor = active.bg;
+    if (heroPhotoBg) {
+      heroPhotoBg.style.opacity = '0.92';
+    }
     ghostText.textContent = active.ghost;
     blTitle.textContent = active.title;
     blDesc.textContent = active.desc;
@@ -605,6 +953,162 @@
   }, { threshold: 0.3 });
   cards.forEach(c => io.observe(c));
 
+  /* ---------------- COUNTDOWN + MUSIC ---------------- */
+  const countdown = document.getElementById('countdown');
+  const targetDateRaw = countdown ? countdown.getAttribute('data-target') : '';
+  const targetDate = targetDateRaw ? new Date(targetDateRaw) : null;
+
+  function pad(v) {
+    return String(v).padStart(2, '0');
+  }
+
+  function updateCountdown() {
+    if (!countdown || !targetDate || Number.isNaN(targetDate.getTime())) return;
+    const now = new Date();
+    const diff = targetDate.getTime() - now.getTime();
+    if (diff <= 0) {
+      document.getElementById('days').textContent = '00';
+      document.getElementById('hours').textContent = '00';
+      document.getElementById('minutes').textContent = '00';
+      document.getElementById('seconds').textContent = '00';
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    document.getElementById('days').textContent = pad(days);
+    document.getElementById('hours').textContent = pad(hours);
+    document.getElementById('minutes').textContent = pad(minutes);
+    document.getElementById('seconds').textContent = pad(seconds);
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  const musicToggle = document.getElementById('musicToggle');
+  const musicNote = document.getElementById('musicNote');
+  let musicContext;
+  let masterGain;
+  let musicClock;
+  let nextNoteTime = 0;
+  let noteIndex = 0;
+  let isMusicPlaying = false;
+
+  const melody = [
+    523.25, 659.25, 783.99, 659.25,
+    587.33, 698.46, 783.99, 698.46,
+    659.25, 783.99, 880.0, 783.99,
+    698.46, 659.25, 587.33, 523.25
+  ];
+  const bassline = [
+    261.63, 261.63, 196.0, 196.0,
+    220.0, 220.0, 174.61, 174.61,
+    196.0, 196.0, 146.83, 146.83,
+    164.81, 164.81, 130.81, 130.81
+  ];
+  const beat = 0.42;
+
+  function ensureMusicContext() {
+    if (!musicContext) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      musicContext = new AudioCtx();
+      masterGain = musicContext.createGain();
+      masterGain.gain.value = 0.055;
+      masterGain.connect(musicContext.destination);
+    }
+    return musicContext;
+  }
+
+  function playNote(freq, startTime, duration, voice) {
+    if (!musicContext || !masterGain) return;
+
+    const osc = musicContext.createOscillator();
+    const env = musicContext.createGain();
+
+    osc.type = voice === 'bass' ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(voice === 'bass' ? 0.1 : 0.17, startTime + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(env);
+    env.connect(masterGain);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+  }
+
+  function scheduler() {
+    if (!musicContext || !isMusicPlaying) return;
+    while (nextNoteTime < musicContext.currentTime + 0.25) {
+      playNote(melody[noteIndex], nextNoteTime, beat * 0.9, 'lead');
+      playNote(bassline[noteIndex], nextNoteTime, beat * 0.98, 'bass');
+      nextNoteTime += beat;
+      noteIndex = (noteIndex + 1) % melody.length;
+    }
+  }
+
+  async function startCutesyMusic() {
+    try {
+      const ctx = ensureMusicContext();
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+      if (isMusicPlaying) return true;
+
+      isMusicPlaying = true;
+      nextNoteTime = ctx.currentTime + 0.05;
+      scheduler();
+      musicClock = window.setInterval(scheduler, 50);
+
+      if (musicToggle) {
+        musicToggle.setAttribute('aria-label', 'Mute background audio');
+        musicToggle.setAttribute('title', 'Audio on');
+        musicToggle.setAttribute('aria-pressed', 'true');
+      }
+      return true;
+    } catch (_) {
+      if (musicNote) {
+        musicNote.textContent = 'Your browser blocked sound. Tap the button again to allow audio.';
+      }
+      return false;
+    }
+  }
+
+  function stopCutesyMusic() {
+    isMusicPlaying = false;
+    if (musicClock) {
+      window.clearInterval(musicClock);
+      musicClock = null;
+    }
+    if (musicToggle) {
+      musicToggle.setAttribute('aria-label', 'Unmute background audio');
+      musicToggle.setAttribute('title', 'Audio muted');
+      musicToggle.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  async function toggleCutesyMusic() {
+    if (isMusicPlaying) {
+      stopCutesyMusic();
+      return;
+    }
+    const started = await startCutesyMusic();
+    if (started && musicToggle) {
+      musicToggle.setAttribute('aria-label', 'Mute background audio');
+      musicToggle.setAttribute('title', 'Audio on');
+      musicToggle.setAttribute('aria-pressed', 'true');
+    }
+  }
+
+  if (musicToggle) {
+    musicToggle.addEventListener('click', toggleCutesyMusic);
+  }
+
   /* ---------------- RSVP FORM ---------------- */
   const attendanceVal = document.getElementById('attendanceVal');
   document.querySelectorAll('.attend-opt').forEach(opt => {
@@ -640,14 +1144,15 @@
     btn.textContent = 'Sending...';
 
     try {
-      const res = await fetch('/api/rsvp', {
+      const res = await fetch('rsvp.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      if (!res.ok) {
-        throw new Error('Could not save RSVP');
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || 'Could not save RSVP');
       }
 
       confirmMsg.textContent = 'Thank you. Your RSVP has been saved.';
@@ -661,10 +1166,6 @@
       confirmMsg.textContent = 'There was a problem saving your RSVP. Please try again.';
       confirmMsg.classList.add('error');
       confirmMsg.style.display = 'block';
-      btn.style.opacity = '1';
-      btn.style.pointerEvents = 'auto';
-      btn.textContent = 'Send RSVP';
-      return;
     }
 
     btn.style.opacity = '1';
